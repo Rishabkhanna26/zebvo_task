@@ -1,17 +1,8 @@
--- ============================================
--- ZEBVO SCHEMA — SAFE TO RE-RUN
--- ============================================
-
--- ============================================
--- CLEANUP TRIGGER & FUNCTION
--- ============================================
 
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 DROP FUNCTION IF EXISTS public.handle_new_user();
 
--- ============================================
 -- PROFILES TABLE
--- ============================================
 
 CREATE TABLE IF NOT EXISTS profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -33,9 +24,7 @@ CREATE POLICY "Users can update own profile"
 ON profiles FOR UPDATE
 USING (auth.uid() = id);
 
--- ============================================
 -- AUTO CREATE PROFILE
--- ============================================
 
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger
@@ -58,9 +47,7 @@ AFTER INSERT ON auth.users
 FOR EACH ROW
 EXECUTE FUNCTION public.handle_new_user();
 
--- ============================================
 -- WORKSPACES TABLE
--- ============================================
 
 CREATE TABLE IF NOT EXISTS workspaces (
   id BIGSERIAL PRIMARY KEY,
@@ -83,9 +70,7 @@ CREATE POLICY "Users manage own workspaces"
 ON workspaces FOR ALL
 USING (auth.uid() = user_id);
 
--- ============================================
 -- CONTENTS TABLE
--- ============================================
 
 CREATE TABLE IF NOT EXISTS contents (
   id BIGSERIAL PRIMARY KEY,
@@ -109,9 +94,7 @@ CREATE POLICY "Users manage own contents"
 ON contents FOR ALL
 USING (auth.uid() = user_id);
 
--- ============================================
 -- SCHEDULES TABLE
--- ============================================
 
 CREATE TABLE IF NOT EXISTS schedules (
   id BIGSERIAL PRIMARY KEY,
